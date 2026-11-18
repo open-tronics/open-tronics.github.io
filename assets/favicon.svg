@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Catalog mark">
+  <rect width="64" height="64" rx="12" fill="#f4efe6"/>
+  <rect x="12" y="14" width="40" height="36" rx="3" fill="#1e3a5f"/>
+  <rect x="16" y="18" width="32" height="28" rx="2" fill="#fffcf7"/>
+  <path d="M20 24h16M20 30h24M20 36h20" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="48" cy="46" r="10" fill="#9a3412"/>
+  <path d="M48 41.5v9M43.5 46h9" stroke="#fffcf7" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

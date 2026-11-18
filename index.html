@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="ComputerfanV1 的个人公开 antmicro fork 目录。本站不是 antmicro 官方网站。">
+  <title>ComputerfanV1 的 antmicro Fork 目录</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#results">跳到仓库列表</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img class="brand-mark" src="./assets/favicon.svg" width="40" height="40" alt="">
+        <div>
+          <p class="eyebrow">个人公开收藏 · 非官方</p>
+          <h1>ComputerfanV1 的 antmicro Fork 目录</h1>
+        </div>
+      </div>
+      <p class="lede">
+        这是我 fork 的公开 <a href="https://github.com/antmicro" rel="noopener noreferrer">antmicro</a>
+        仓库目录，方便检索和浏览。本站<strong>不是</strong> antmicro 官方网站，也不代表 antmicro。
+        每个条目同时给出<strong>我的 fork</strong>和<strong>上游仓库</strong>链接。简介来自上游公开元数据，没有简介时会标明「暂无简介」；语言以上游仓库为准。
+      </p>
+      <p class="stats" id="hero-stats">正在读取目录数据…</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="controls" aria-label="筛选与排序">
+      <div class="search-row">
+        <label class="search-field" for="search">
+          <span class="label-text">搜索</span>
+          <input id="search" type="search" placeholder="仓库名、简介、标签或语言" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="select-field" for="language">
+          <span class="label-text">上游语言</span>
+          <select id="language">
+            <option value="">全部语言</option>
+          </select>
+        </label>
+        <label class="select-field" for="sort">
+          <span class="label-text">排序</span>
+          <select id="sort">
+            <option value="name-asc">名称 A–Z</option>
+            <option value="name-desc">名称 Z–A</option>
+            <option value="updated-desc">上游最近推送</option>
+            <option value="stars-desc">上游 Star</option>
+          </select>
+        </label>
+        <label class="select-field" for="page-size">
+          <span class="label-text">每页</span>
+          <select id="page-size">
+            <option value="24">24</option>
+            <option value="48">48</option>
+            <option value="96">96</option>
+          </select>
+        </label>
+      </div>
+      <div class="chip-row" id="category-filters" role="tablist" aria-label="按主分类筛选"></div>
+      <div class="control-meta">
+        <p id="result-summary" class="result-summary"></p>
+        <button type="button" id="reset-filters" class="text-button">重置筛选</button>
+      </div>
+    </section>
+
+    <p class="status" id="status" hidden></p>
+    <section id="results" class="results" aria-live="polite">
+      <div id="card-grid" class="card-grid"></div>
+      <nav class="pagination" id="pagination" aria-label="分页"></nav>
+    </section>
+
+    <section class="blockers" id="blockers" hidden>
+      <h2>无法 fork 的空仓库</h2>
+      <p>以下上游仓库没有 Git 内容，GitHub 拒绝 fork。它们不在上面的 已 fork 列表里，这里单独列出，只提供上游链接。</p>
+      <div id="blocker-list" class="blocker-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>由 <a href="https://github.com/ComputerfanV1" rel="noopener noreferrer">ComputerfanV1</a> 维护的个人目录，源码在
+      <a href="https://github.com/ComputerfanV1/ComputerfanV1.github.io" rel="noopener noreferrer">ComputerfanV1/ComputerfanV1.github.io</a>。
+      分类由仓库名和上游公开元数据自动整理，并辅以人工校正，仅供参考，可能不完整或不准确。</p>
+    <p id="generated-at"></p>
+  </footer>
+
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>

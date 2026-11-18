@@ -1,0 +1,970 @@
+{
+  "_comment": "Manual classification overrides. Keys are exact upstream repo names. Used after automatic rules. Do not add repos that are not in the authorized 899/2 set. Notes are for maintainers, not shown as fact on the site.",
+  "rowhammer-tester": {
+    "category": "tools",
+    "tags": [
+      "tools",
+      "security",
+      "dram"
+    ],
+    "note": "Rowhammer is a DRAM disturbance attack tester, not a video repository."
+  },
+  "pyrenode": {
+    "category": "renode",
+    "tags": [
+      "renode"
+    ],
+    "note": "Python bindings for Renode; name does not start with renode-."
+  },
+  "pyrenode3": {
+    "category": "renode",
+    "tags": [
+      "renode"
+    ],
+    "note": "Python bindings for Renode 3."
+  },
+  "RAMN": {
+    "category": "interconnect",
+    "tags": [
+      "interconnect",
+      "hardware"
+    ],
+    "note": "CAN/CAN-FD testbed of ECUs."
+  },
+  "toyota-ramn-designer": {
+    "category": "hardware",
+    "tags": [
+      "hardware",
+      "interconnect"
+    ],
+    "note": "Designer resources related to the RAMN CAN testbed."
+  },
+  "ac922interposer": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Interposer board; 'interposer' is glued to the prefix without a hyphen."
+  },
+  "arvsom": {
+    "category": "hardware",
+    "tags": [
+      "hardware",
+      "riscv"
+    ],
+    "note": "StarFive-based system-on-module."
+  },
+  "kintex-410t-devboard": {
+    "category": "hardware",
+    "tags": [
+      "hardware",
+      "fpga"
+    ],
+    "note": "Unhyphenated 'devboard' suffix."
+  },
+  "abc": {
+    "category": "asic",
+    "tags": [
+      "asic",
+      "fpga"
+    ],
+    "note": "Berkeley ABC logic synthesis and formal verification; also used by Yosys."
+  },
+  "abc-lib": {
+    "category": "asic",
+    "tags": [
+      "asic",
+      "fpga"
+    ],
+    "note": "Library packaging of ABC."
+  },
+  "eqy-abc-equivalence": {
+    "category": "asic",
+    "tags": [
+      "asic",
+      "fpga"
+    ],
+    "note": "Equivalence checking with ABC."
+  },
+  "iverilog": {
+    "category": "asic",
+    "tags": [
+      "asic",
+      "fpga"
+    ],
+    "note": "Icarus Verilog simulator."
+  },
+  "migen": {
+    "category": "fpga",
+    "tags": [
+      "fpga",
+      "asic"
+    ],
+    "note": "Python HDL toolbox, commonly used with LiteX."
+  },
+  "litedram": {
+    "category": "fpga",
+    "tags": [
+      "fpga",
+      "interconnect"
+    ],
+    "note": "LiteX DRAM core."
+  },
+  "liteeth": {
+    "category": "fpga",
+    "tags": [
+      "fpga",
+      "interconnect"
+    ],
+    "note": "LiteX Ethernet core."
+  },
+  "litesdcard": {
+    "category": "fpga",
+    "tags": [
+      "fpga",
+      "interconnect"
+    ],
+    "note": "LiteX SD card core."
+  },
+  "litespi": {
+    "category": "fpga",
+    "tags": [
+      "fpga",
+      "interconnect"
+    ],
+    "note": "LiteX SPI core."
+  },
+  "icestorm": {
+    "category": "fpga",
+    "tags": [
+      "fpga"
+    ],
+    "note": "Lattice iCE40 bitstream tools."
+  },
+  "icestorm-installer": {
+    "category": "fpga",
+    "tags": [
+      "fpga"
+    ],
+    "note": "Installer for IceStorm."
+  },
+  "prjtrellis": {
+    "category": "fpga",
+    "tags": [
+      "fpga"
+    ],
+    "note": "Project Trellis (ECP5), sibling of prjxray."
+  },
+  "prjuray": {
+    "category": "fpga",
+    "tags": [
+      "fpga"
+    ],
+    "note": "Project U-Ray (UltraScale), sibling of prjxray."
+  },
+  "prjuray-tools": {
+    "category": "fpga",
+    "tags": [
+      "fpga"
+    ],
+    "note": "Tools for Project U-Ray."
+  },
+  "edalize": {
+    "category": "fpga",
+    "tags": [
+      "fpga",
+      "asic"
+    ],
+    "note": "EDA tool runner used with FuseSoC / FPGA and ASIC flows."
+  },
+  "ql_conda_eda": {
+    "category": "fpga",
+    "tags": [
+      "fpga"
+    ],
+    "note": "QuickLogic conda EDA packages."
+  },
+  "foboot": {
+    "category": "fpga",
+    "tags": [
+      "fpga"
+    ],
+    "note": "Fomu bootloader."
+  },
+  "topwrap": {
+    "category": "fpga",
+    "tags": [
+      "fpga",
+      "asic"
+    ],
+    "note": "Generates HDL wrappers and top modules."
+  },
+  "topwrap-utils": {
+    "category": "fpga",
+    "tags": [
+      "fpga",
+      "asic"
+    ],
+    "note": "Utilities for Topwrap."
+  },
+  "soc-generator": {
+    "category": "fpga",
+    "tags": [
+      "fpga",
+      "asic"
+    ],
+    "note": "SoC generator."
+  },
+  "skywater-pdk": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "SkyWater open PDK."
+  },
+  "rocket-chip": {
+    "category": "riscv",
+    "tags": [
+      "riscv",
+      "asic"
+    ],
+    "note": "Chisel RISC-V SoC generator."
+  },
+  "testchipip": {
+    "category": "asic",
+    "tags": [
+      "asic",
+      "riscv"
+    ],
+    "note": "Helper IP used with Rocket Chip / Chipyard."
+  },
+  "tatum": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Static timing analysis engine."
+  },
+  "libblifparse": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "BLIF netlist parser."
+  },
+  "libsdcparse": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "SDC timing-constraint parser."
+  },
+  "libsdfparse": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "SDF timing parser."
+  },
+  "libfstwriter": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "FST waveform writer."
+  },
+  "fst-tools": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "FST waveform tools."
+  },
+  "mockturtle": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Logic network library for synthesis."
+  },
+  "crave": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Constrained random stimuli for SystemC."
+  },
+  "hdlConvertor": {
+    "category": "asic",
+    "tags": [
+      "asic",
+      "fpga"
+    ],
+    "note": "HDL parser/converter."
+  },
+  "verilog-timings-parser": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Verilog timings parser."
+  },
+  "sv-parser-test-workspace": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "SystemVerilog parser test workspace."
+  },
+  "symbolator": {
+    "category": "asic",
+    "tags": [
+      "asic",
+      "docs"
+    ],
+    "note": "HDL symbol diagrams."
+  },
+  "trace2power": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Trace-to-power analysis."
+  },
+  "waivers-converter": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Verification waiver conversion."
+  },
+  "testplanner": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Verification test planner."
+  },
+  "dv-test": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Design verification test repository."
+  },
+  "pyvsc": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Python verification stimulus/constraints."
+  },
+  "rules_xlsynth": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Build rules for XLS / XLSynth."
+  },
+  "turbo8051": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "8051 CPU core."
+  },
+  "mpact-sim": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Instruction-set / hardware simulation."
+  },
+  "cputest-harness": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "CPU simulation test harness."
+  },
+  "accelerator-interface-generator": {
+    "category": "asic",
+    "tags": [
+      "asic"
+    ],
+    "note": "Generator for hardware accelerator interfaces."
+  },
+  "dslx-llm": {
+    "category": "ml",
+    "tags": [
+      "ml",
+      "asic"
+    ],
+    "note": "LLM work related to XLS DSLX."
+  },
+  "tock": {
+    "category": "zephyr",
+    "tags": [
+      "zephyr"
+    ],
+    "note": "Tock embedded OS."
+  },
+  "libtock-c": {
+    "category": "zephyr",
+    "tags": [
+      "zephyr"
+    ],
+    "note": "Tock C userland."
+  },
+  "tockloader": {
+    "category": "zephyr",
+    "tags": [
+      "zephyr",
+      "tools"
+    ],
+    "note": "Programmer for Tock boards."
+  },
+  "sel4runtime": {
+    "category": "zephyr",
+    "tags": [
+      "zephyr"
+    ],
+    "note": "seL4 runtime; grouped with embedded OS."
+  },
+  "axi4_avip": {
+    "category": "interconnect",
+    "tags": [
+      "interconnect",
+      "asic"
+    ],
+    "note": "AXI4 verification IP; token is axi4, not axi."
+  },
+  "libmodbus": {
+    "category": "interconnect",
+    "tags": [
+      "interconnect"
+    ],
+    "note": "Modbus library."
+  },
+  "busperf": {
+    "category": "interconnect",
+    "tags": [
+      "interconnect"
+    ],
+    "note": "Bus performance analysis."
+  },
+  "logic2-espi-analyzer": {
+    "category": "interconnect",
+    "tags": [
+      "interconnect"
+    ],
+    "note": "eSPI protocol analyzer."
+  },
+  "machx05-espi-debugger": {
+    "category": "interconnect",
+    "tags": [
+      "interconnect",
+      "hardware"
+    ],
+    "note": "eSPI debugger accessory."
+  },
+  "mec1723-espi-debugger": {
+    "category": "interconnect",
+    "tags": [
+      "interconnect",
+      "hardware"
+    ],
+    "note": "eSPI debugger accessory."
+  },
+  "lpcperipheral": {
+    "category": "interconnect",
+    "tags": [
+      "interconnect"
+    ],
+    "note": "LPC peripheral IP."
+  },
+  "m2-smart-iot-module": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Open hardware M.2 IoT radio module."
+  },
+  "fmc-sata-adapter": {
+    "category": "hardware",
+    "tags": [
+      "hardware",
+      "interconnect"
+    ],
+    "note": "FMC to SATA adapter board."
+  },
+  "gem1-adapter": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Adapter board."
+  },
+  "gem2-adapter": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Adapter board."
+  },
+  "scalenode-adapter": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "ScaleNode adapter board."
+  },
+  "job-storage-expansion": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Storage expansion hardware, sibling of other job-* cards."
+  },
+  "infrared-irradiance-probe": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "IR irradiance probe hardware."
+  },
+  "environment-sensor": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Environment sensor hardware."
+  },
+  "environment-sensor-software": {
+    "category": "hardware",
+    "tags": [
+      "hardware",
+      "tools"
+    ],
+    "note": "Software for the environment sensor."
+  },
+  "flickerless-led-driver": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "LED driver hardware/design."
+  },
+  "gpu-cluster-backplane": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Cluster backplane hardware."
+  },
+  "hardware-components": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Hardware component library."
+  },
+  "makerspace-auth": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Access-control device designs."
+  },
+  "picknblend": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Tooling around PCB 3D assembly visuals."
+  },
+  "alkali-csd-fw": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Firmware for Alkali computational storage hardware."
+  },
+  "alkali-csd-projects": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Projects for Alkali computational storage hardware."
+  },
+  "arty-mpw-tester": {
+    "category": "hardware",
+    "tags": [
+      "hardware",
+      "asic"
+    ],
+    "note": "Arty-based MPW tester board."
+  },
+  "emi-near-field-collector": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "EMI near-field collection hardware."
+  },
+  "axiom-gamma-low-speed-bridge": {
+    "category": "hardware",
+    "tags": [
+      "hardware",
+      "video"
+    ],
+    "note": "AXIOM camera low-speed bridge."
+  },
+  "zynq-mkbootimage": {
+    "category": "linux",
+    "tags": [
+      "linux",
+      "fpga"
+    ],
+    "note": "Zynq boot image tool (bootgen replacement)."
+  },
+  "zynq_bootloader": {
+    "category": "linux",
+    "tags": [
+      "linux",
+      "fpga"
+    ],
+    "note": "Zynq bootloader-related repository."
+  },
+  "zynqmp-platform-tester-manifest": {
+    "category": "linux",
+    "tags": [
+      "linux",
+      "fpga"
+    ],
+    "note": "ZynqMP platform tester manifest."
+  },
+  "oreboot": {
+    "category": "linux",
+    "tags": [
+      "linux"
+    ],
+    "note": "Rust bootloader (coreboot-inspired)."
+  },
+  "grub-legacy": {
+    "category": "linux",
+    "tags": [
+      "linux"
+    ],
+    "note": "GRUB bootloader."
+  },
+  "device_enclustra_gralloc": {
+    "category": "linux",
+    "tags": [
+      "linux"
+    ],
+    "note": "Android gralloc device support."
+  },
+  "device_enclustra_mars_zx3": {
+    "category": "linux",
+    "tags": [
+      "linux"
+    ],
+    "note": "Android device tree/support for Mars ZX3."
+  },
+  "snickerdoodle-dts": {
+    "category": "linux",
+    "tags": [
+      "linux",
+      "hardware"
+    ],
+    "note": "Device tree sources for Snickerdoodle."
+  },
+  "rdfm": {
+    "category": "linux",
+    "tags": [
+      "linux"
+    ],
+    "note": "Antmicro RDFM device fleet / OTA management."
+  },
+  "rdfm-artifact": {
+    "category": "linux",
+    "tags": [
+      "linux"
+    ],
+    "note": "RDFM artifact tooling."
+  },
+  "mender": {
+    "category": "linux",
+    "tags": [
+      "linux"
+    ],
+    "note": "Mender OTA client."
+  },
+  "tx2-deep-learning-kit-bsp": {
+    "category": "ml",
+    "tags": [
+      "ml",
+      "linux"
+    ],
+    "note": "Jetson TX2 deep-learning kit BSP."
+  },
+  "lightrag": {
+    "category": "ml",
+    "tags": [
+      "ml"
+    ],
+    "note": "RAG / retrieval-augmented generation project."
+  },
+  "llm-document-analysis": {
+    "category": "ml",
+    "tags": [
+      "ml"
+    ],
+    "note": "LLM document analysis."
+  },
+  "opencv": {
+    "category": "ml",
+    "tags": [
+      "ml",
+      "video"
+    ],
+    "note": "OpenCV computer-vision library."
+  },
+  "random-forest-run": {
+    "category": "ml",
+    "tags": [
+      "ml"
+    ],
+    "note": "Random-forest experiment/run tooling."
+  },
+  "smac3": {
+    "category": "ml",
+    "tags": [
+      "ml"
+    ],
+    "note": "SMAC hyperparameter optimization."
+  },
+  "design-simulation-ai-deployment-toolchain-tristan": {
+    "category": "ml",
+    "tags": [
+      "ml"
+    ],
+    "note": "AI deployment toolchain (token 'ai')."
+  },
+  "screen-recorder": {
+    "category": "video",
+    "tags": [
+      "video"
+    ],
+    "note": "Screen recording tool."
+  },
+  "gh-actions-test": {
+    "category": "ci",
+    "tags": [
+      "ci"
+    ],
+    "note": "GitHub Actions test repo."
+  },
+  "gha-playground": {
+    "category": "ci",
+    "tags": [
+      "ci"
+    ],
+    "note": "GitHub Actions playground."
+  },
+  "github-runner-test": {
+    "category": "ci",
+    "tags": [
+      "ci"
+    ],
+    "note": "GitHub runner test."
+  },
+  "github-runner-test-rs": {
+    "category": "ci",
+    "tags": [
+      "ci"
+    ],
+    "note": "GitHub runner test (Rust)."
+  },
+  "travis-temp-storage": {
+    "category": "ci",
+    "tags": [
+      "ci"
+    ],
+    "note": "Travis CI temporary storage."
+  },
+  "bb-deployments": {
+    "category": "ci",
+    "tags": [
+      "ci"
+    ],
+    "note": "Buildbarn deployments."
+  },
+  "buildgrid": {
+    "category": "ci",
+    "tags": [
+      "ci"
+    ],
+    "note": "BuildGrid remote execution."
+  },
+  "readme_at_repositories": {
+    "category": "docs",
+    "tags": [
+      "docs"
+    ],
+    "note": "Redmine plugin to show README at repository tabs."
+  },
+  "readthedocs.org": {
+    "category": "docs",
+    "tags": [
+      "docs"
+    ],
+    "note": "Read the Docs source."
+  },
+  "rst-formatting-scripts": {
+    "category": "docs",
+    "tags": [
+      "docs"
+    ],
+    "note": "reStructuredText formatting scripts."
+  },
+  "rst2pdf": {
+    "category": "docs",
+    "tags": [
+      "docs"
+    ],
+    "note": "RST to PDF."
+  },
+  "myst2rst": {
+    "category": "docs",
+    "tags": [
+      "docs"
+    ],
+    "note": "MyST to RST converter."
+  },
+  "moxygen": {
+    "category": "docs",
+    "tags": [
+      "docs"
+    ],
+    "note": "Doxygen to Markdown documentation tool."
+  },
+  "singularity-userdocs": {
+    "category": "docs",
+    "tags": [
+      "docs"
+    ],
+    "note": "Singularity user documentation."
+  },
+  "coremark-workload": {
+    "category": "riscv",
+    "tags": [
+      "riscv",
+      "tools"
+    ],
+    "note": "FireMarshal CoreMark workload."
+  },
+  "parallella-quickstart": {
+    "category": "fpga",
+    "tags": [
+      "fpga",
+      "hardware"
+    ],
+    "note": "Parallella FPGA board quickstart."
+  },
+  "dc-mhs-hpm-pnp-graph": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Data-center MHS hardware graph tooling."
+  },
+  "dc-mhs-pnp-parser": {
+    "category": "hardware",
+    "tags": [
+      "hardware"
+    ],
+    "note": "Data-center MHS parser."
+  },
+  "openlane": {
+    "category": "asic",
+    "tags": [
+      "asic",
+      "fpga"
+    ],
+    "note": "RTL-to-GDSII flow built around OpenROAD; Yosys is a component, not an FPGA-only tool."
+  },
+  "g8r-evaluation": {
+    "category": "asic",
+    "tags": [
+      "asic",
+      "fpga"
+    ],
+    "note": "Area estimation with XLSynth, Yosys and OpenROAD-flow-scripts."
+  },
+  "VexRiscv": {
+    "category": "riscv",
+    "tags": [
+      "riscv",
+      "fpga"
+    ],
+    "note": "RISC-V CPU that is FPGA-friendly; primary is the ISA/core."
+  },
+  "figma-linux": {
+    "category": "tools",
+    "tags": [
+      "tools"
+    ],
+    "note": "Unofficial Figma desktop client; not a Linux kernel or BSP repository."
+  },
+  "figma-linux-font-helper": {
+    "category": "tools",
+    "tags": [
+      "tools"
+    ],
+    "note": "Font helper for figma-linux; not a Linux kernel or BSP repository."
+  },
+  "lpddr5-testbed": {
+    "category": "hardware",
+    "tags": [
+      "hardware",
+      "interconnect",
+      "fpga"
+    ],
+    "note": "Adapter board between an LPDDR5 IC and FPGA-driven testers."
+  },
+  "usb-test-suite-build": {
+    "category": "interconnect",
+    "tags": [
+      "interconnect",
+      "fpga",
+      "asic"
+    ],
+    "note": "USB 1.1 test-suite build repo; sibling docs/testbenches are also interconnect."
+  },
+  "jetson-nano-baseboard": {
+    "category": "hardware",
+    "tags": [
+      "hardware",
+      "ml"
+    ],
+    "note": "Open hardware Jetson baseboard; GitHub topic 'ai' is not enough to make ML the primary category."
+  },
+  "jetson-tx2-deep-learning-platform": {
+    "category": "hardware",
+    "tags": [
+      "hardware",
+      "ml"
+    ],
+    "note": "Open hardware TX2 platform; the product is a board even though the name mentions deep learning."
+  },
+  "ros2-kenning-computer-vision-msgs": {
+    "category": "ros",
+    "tags": [
+      "ros",
+      "ml"
+    ],
+    "note": "ROS 2 message definitions used with Kenning; primary is ROS."
+  }
+}
