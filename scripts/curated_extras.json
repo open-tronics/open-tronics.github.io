@@ -1,0 +1,35 @@
+{
+  "_comment": "Explicit curated extras, not taken from the antmicro manifest or from a full owner-repo listing. Regeneration includes only the repos listed here, never other ComputerfanV1 repositories. Metadata was checked read-only from the existing public fork and its parent; do not fork these repositories again.",
+  "repos": [
+    {
+      "name": "USB-LiDAR-VL53L9",
+      "fork_full_name": "ComputerfanV1/USB-LiDAR-VL53L9",
+      "fork_url": "https://github.com/ComputerfanV1/USB-LiDAR-VL53L9",
+      "upstream_owner": "RemiFM",
+      "upstream_full_name": "RemiFM/USB-LiDAR-VL53L9",
+      "upstream_url": "https://github.com/RemiFM/USB-LiDAR-VL53L9",
+      "description": "USB accessory device with VL53L9 Time of Flight sensor (dToF 3D LiDAR) & 6-axis IMU",
+      "language": "C",
+      "topics": [
+        "kicad",
+        "lidar",
+        "vl53l9",
+        "vl53l9cx"
+      ],
+      "license": "MIT",
+      "category": "lidar",
+      "tags": [
+        "lidar",
+        "hardware"
+      ],
+      "archived": false,
+      "upstream_is_fork": false,
+      "stargazers_count": 173,
+      "upstream_updated_at": "2026-11-18T09:24:02Z",
+      "upstream_pushed_at": "2026-11-12T00:05:39Z",
+      "homepage": null,
+      "fork_status": "already_exists",
+      "metadata_checked_at": "2026-11-18T22:44:00+08:00"
+    }
+  ]
+}

@@ -21,7 +21,7 @@
   var PAGE_SIZES = [24, 48, 96];
   var SORTS = ["name-asc", "name-desc", "updated-desc", "stars-desc"];
   var FORK_URL_RE = /^https:\/\/github\.com\/ComputerfanV1\/[A-Za-z0-9._-]+$/;
-  var UPSTREAM_URL_RE = /^https:\/\/github\.com\/antmicro\/[A-Za-z0-9._-]+$/;
+  var UPSTREAM_URL_RE = /^https:\/\/github\.com\/[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\/[A-Za-z0-9._-]+$/;
   var HOME_URL_RE = /^https?:\/\/[^\s]+$/i;
 
   function escapeHtml(value) {
@@ -42,7 +42,17 @@
   }
 
   function safeUpstreamUrl(url) {
-    return typeof url === "string" && UPSTREAM_URL_RE.test(url) ? url : null;
+    if (typeof url !== "string" || !UPSTREAM_URL_RE.test(url)) return null;
+    if (/^https:\/\/github\.com\/ComputerfanV1\//i.test(url)) return null;
+    return url;
+  }
+
+  function upstreamLinkLabel(repo) {
+    var owner = (repo && repo.upstream_owner) || "";
+    if (owner) return "上游 " + owner;
+    var full = (repo && repo.upstream_full_name) || "";
+    if (full.indexOf("/") !== -1) return "上游 " + full.split("/")[0];
+    return "上游仓库";
   }
 
   function safeHomepage(url) {
@@ -87,6 +97,7 @@
       repo.name,
       repo.fork_full_name,
       repo.upstream_full_name,
+      repo.upstream_owner,
       repo.description,
       repo.language,
       repo.category,
@@ -197,7 +208,12 @@
       box.appendChild(span);
     }
     pill("已 fork " + catalog.stats.forked + " 个");
-    pill("清单共 " + catalog.stats.manifest_total + " 个");
+    if (catalog.stats.antmicro_forked != null) {
+      pill("antmicro " + catalog.stats.antmicro_forked);
+    }
+    if (catalog.stats.curated_forked) {
+      pill("其他上游 " + catalog.stats.curated_forked);
+    }
     pill("无法 fork " + catalog.stats.blockers + " 个", "warn");
   }
 
@@ -333,7 +349,7 @@
       up.href = upUrl;
       up.rel = "noopener noreferrer";
       up.target = "_blank";
-      text(up, "上游 antmicro");
+      text(up, upstreamLinkLabel(repo));
       links.appendChild(up);
     }
     var home = safeHomepage(repo.homepage);
@@ -451,7 +467,7 @@
         link.href = upUrl;
         link.rel = "noopener noreferrer";
         link.target = "_blank";
-        text(link, "查看上游 antmicro/" + repo.name);
+        text(link, "查看上游 " + (repo.upstream_full_name || repo.name));
         card.appendChild(link);
       }
       list.appendChild(card);
@@ -599,6 +615,7 @@
     categoryMap: categoryMap,
     safeForkUrl: safeForkUrl,
     safeUpstreamUrl: safeUpstreamUrl,
+    upstreamLinkLabel: upstreamLinkLabel,
     safeHomepage: safeHomepage,
     visiblePages: visiblePages,
     mount: mount,

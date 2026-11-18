@@ -15,12 +15,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from generate_catalog import (  # noqa: E402
     BLOCKER_NAMES,
+    EXPECTED_ANTMICRO_FORKED,
     EXPECTED_BLOCKERS,
-    EXPECTED_FORKED,
     TARGET_ID,
     TARGET_OWNER,
     classify,
     generate,
+    load_extras,
     load_overrides,
     parse_args,
 )
@@ -34,13 +35,15 @@ class CatalogTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.catalog = generate(parse_args([]))
         cls.overrides = load_overrides(ROOT / "scripts" / "classification_overrides.json")
+        cls.extras = load_extras(ROOT / "scripts" / "curated_extras.json")
+        cls.expected_forked = EXPECTED_ANTMICRO_FORKED + len(cls.extras)
         cls.by_name = {repo["name"]: repo for repo in cls.catalog["repos"]}
 
     def test_counts_and_unique_names(self) -> None:
         names = [repo["name"] for repo in self.catalog["repos"]]
-        self.assertEqual(len(names), EXPECTED_FORKED)
-        self.assertEqual(len(set(names)), EXPECTED_FORKED)
-        self.assertEqual(self.catalog["stats"]["forked"], EXPECTED_FORKED)
+        self.assertEqual(len(names), self.expected_forked)
+        self.assertEqual(len(set(names)), self.expected_forked)
+        self.assertEqual(self.catalog["stats"]["forked"], self.expected_forked)
         self.assertEqual(self.catalog["stats"]["blockers"], EXPECTED_BLOCKERS)
         self.assertEqual(self.catalog["owner"], TARGET_OWNER)
         self.assertEqual(self.catalog["owner_id"], TARGET_ID)
@@ -71,12 +74,19 @@ class CatalogTests(unittest.TestCase):
             for name in excluded:
                 self.assertNotIn(name, blob)
         self.assertTrue(allowed.isdisjoint(set(BLOCKER_NAMES) & set(self.by_name)))
-        self.assertEqual(len(self.by_name), EXPECTED_FORKED)
+        self.assertEqual(len(self.by_name), self.expected_forked)
 
     def test_urls_and_no_secrets(self) -> None:
         for repo in self.catalog["repos"]:
             self.assertEqual(repo["fork_url"], f"https://github.com/ComputerfanV1/{repo['name']}")
-            self.assertEqual(repo["upstream_url"], f"https://github.com/antmicro/{repo['name']}")
+            self.assertEqual(
+                repo["upstream_url"],
+                f"https://github.com/{repo['upstream_owner']}/{repo['name']}",
+            )
+            self.assertEqual(repo["upstream_full_name"], f"{repo['upstream_owner']}/{repo['name']}")
+            self.assertNotEqual(repo["upstream_owner"], TARGET_OWNER)
+            if repo["source_collection"] == "antmicro":
+                self.assertEqual(repo["upstream_owner"], "antmicro")
             if repo["homepage"]:
                 self.assertTrue(repo["homepage"].startswith("http://") or repo["homepage"].startswith("https://"))
                 self.assertFalse(repo["homepage"].lower().startswith("javascript:"))
@@ -109,7 +119,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_category_totals_sum_to_forked(self) -> None:
         counts = self.catalog["stats"]["categories"]
-        self.assertEqual(sum(counts.values()), EXPECTED_FORKED)
+        self.assertEqual(sum(counts.values()), self.expected_forked)
         for repo in self.catalog["repos"]:
             self.assertIn(repo["category"], counts)
             self.assertEqual(repo["tags"][0], repo["category"])
@@ -133,8 +143,30 @@ class CatalogTests(unittest.TestCase):
 
             self.assertEqual(main(["--output", str(output)]), 0)
             saved = json.loads(output.read_text(encoding="utf-8"))
-            self.assertEqual(len(saved["repos"]), EXPECTED_FORKED)
+            self.assertEqual(len(saved["repos"]), self.expected_forked)
             self.assertEqual([b["name"] for b in saved["blockers"]], sorted(BLOCKER_NAMES))
+
+
+    def test_curated_lidar_extra(self) -> None:
+        self.assertEqual(self.expected_forked, 900)
+        self.assertEqual(self.catalog["stats"]["antmicro_forked"], EXPECTED_ANTMICRO_FORKED)
+        self.assertEqual(self.catalog["stats"]["curated_forked"], 1)
+        repo = self.by_name["USB-LiDAR-VL53L9"]
+        self.assertEqual(repo["source_collection"], "curated")
+        self.assertEqual(repo["category"], "lidar")
+        self.assertEqual(repo["tags"][0], "lidar")
+        self.assertEqual(repo["upstream_owner"], "RemiFM")
+        self.assertEqual(repo["upstream_full_name"], "RemiFM/USB-LiDAR-VL53L9")
+        self.assertEqual(repo["upstream_url"], "https://github.com/RemiFM/USB-LiDAR-VL53L9")
+        self.assertEqual(repo["fork_url"], "https://github.com/ComputerfanV1/USB-LiDAR-VL53L9")
+        self.assertEqual(repo["language"], "C")
+        self.assertEqual(repo["language_source"], "upstream")
+        self.assertFalse(repo["description_missing"])
+        self.assertIn("VL53L9", repo["description"])
+        self.assertNotIn("antmicro", repo["upstream_url"])
+        antmicro = [r for r in self.catalog["repos"] if r["source_collection"] == "antmicro"]
+        self.assertEqual(len(antmicro), EXPECTED_ANTMICRO_FORKED)
+        self.assertTrue(all(r["upstream_owner"] == "antmicro" for r in antmicro))
 
 
 class ClassifyUnitTests(unittest.TestCase):

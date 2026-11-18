@@ -43,6 +43,10 @@ check("safe URL helpers reject javascript and off-site links", () => {
     app.safeUpstreamUrl("https://github.com/antmicro/a20-tools"),
     "https://github.com/antmicro/a20-tools"
   );
+  assert.strictEqual(
+    app.safeUpstreamUrl("https://github.com/RemiFM/USB-LiDAR-VL53L9"),
+    "https://github.com/RemiFM/USB-LiDAR-VL53L9"
+  );
   assert.strictEqual(app.safeHomepage("javascript:alert(1)"), null);
   assert.strictEqual(app.safeHomepage("https://example.com/x"), "https://example.com/x");
 });
@@ -50,7 +54,7 @@ check("safe URL helpers reject javascript and off-site links", () => {
 check("filter, sort and paginate", () => {
   const labels = app.categoryMap(catalog.categories);
   const all = app.filterRepos(catalog.repos, { q: "", category: "", language: "" }, labels);
-  assert.strictEqual(all.length, 899);
+  assert.strictEqual(all.length, 900);
   const renode = app.filterRepos(catalog.repos, { q: "", category: "renode", language: "" }, labels);
   assert.ok(renode.length > 0);
   assert.ok(renode.every((r) => r.category === "renode"));
@@ -82,7 +86,7 @@ check("filter, sort and paginate", () => {
   const page = app.paginate(catalog.repos, 2, 24);
   assert.strictEqual(page.page, 2);
   assert.strictEqual(page.items.length, 24);
-  assert.strictEqual(page.total, 899);
+  assert.strictEqual(page.total, 900);
   assert.ok(page.pageCount >= 38);
   const overflow = app.paginate(catalog.repos, 999, 24);
   assert.strictEqual(overflow.page, overflow.pageCount);
@@ -107,11 +111,18 @@ check("query string roundtrip", () => {
 });
 
 check("catalog JSON still matches UI expectations", () => {
-  assert.strictEqual(catalog.repos.length, 899);
+  assert.strictEqual(catalog.repos.length, 900);
   assert.strictEqual(catalog.blockers.length, 2);
   const rh = catalog.repos.find((r) => r.name === "rowhammer-tester");
   assert.ok(rh);
   assert.notStrictEqual(rh.category, "video");
+  const lidar = catalog.repos.find((r) => r.name === "USB-LiDAR-VL53L9");
+  assert.ok(lidar);
+  assert.strictEqual(lidar.category, "lidar");
+  assert.strictEqual(lidar.upstream_owner, "RemiFM");
+  assert.strictEqual(lidar.upstream_url, "https://github.com/RemiFM/USB-LiDAR-VL53L9");
+  assert.strictEqual(app.upstreamLinkLabel(lidar), "上游 RemiFM");
+  assert.strictEqual(app.upstreamLinkLabel({ upstream_owner: "antmicro" }), "上游 antmicro");
 });
 
 if (!process.exitCode) {

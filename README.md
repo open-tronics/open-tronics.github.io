@@ -1,22 +1,24 @@
-# ComputerfanV1 的 antmicro Fork 目录
+# ComputerfanV1 的 Fork 目录
 
-这是 [ComputerfanV1](https://github.com/ComputerfanV1) 的个人公开网站，用来浏览已经 fork 的 [antmicro](https://github.com/antmicro) 仓库。
+这是 [ComputerfanV1](https://github.com/ComputerfanV1) 的个人公开网站，用来浏览已经 fork 的仓库。目录以 [antmicro](https://github.com/antmicro) 的公开仓库为主，并另有按条目单独收录的其他上游。
 
-**本站不是 antmicro 官方网站，也不代表 antmicro。** 站点外观和分类都是独立整理的，没有使用 antmicro 的品牌标识。
+**本站不是 antmicro 官方网站，也不代表 antmicro 或其他上游作者。** 站点外观和分类都是独立整理的，没有使用 antmicro 的品牌标识。
 
 - 仓库：https://github.com/ComputerfanV1/ComputerfanV1.github.io
 - 网站：https://computerfanv1.github.io/
 
 ## 目录里有什么
 
-- 收录范围只包括授权公开清单里、已经成功 fork 或先前已存在的 **899** 个仓库。
-- [caliptra-cov](https://github.com/antmicro/caliptra-cov) 和 [renode-udb](https://github.com/antmicro/renode-udb) 因为上游是空仓库，GitHub 不允许 fork，它们会单独列出，不会混进 899 个卡片里。
-- 不会收录 ComputerfanV1 账号下的私有仓库，也不会收录与这份 antmicro 清单无关的其他仓库。
-- 卡片同时给出「我的 Fork」和「上游 antmicro」链接。
+- 授权公开清单里、已经成功 fork 或先前已存在的 **899** 个 antmicro 仓库。
+- 另外按条目收录 **1** 个非 antmicro 仓库：[ComputerfanV1/USB-LiDAR-VL53L9](https://github.com/ComputerfanV1/USB-LiDAR-VL53L9)，上游是 [RemiFM/USB-LiDAR-VL53L9](https://github.com/RemiFM/USB-LiDAR-VL53L9)，分类为「传感器 / LiDAR」。
+- 合计 **900** 个已 fork 仓库。这类额外条目只来自 `scripts/curated_extras.json`，重新生成时会保留；不会自动加入账号下的其他仓库。
+- [caliptra-cov](https://github.com/antmicro/caliptra-cov) 和 [renode-udb](https://github.com/antmicro/renode-udb) 因为上游是空仓库，GitHub 不允许 fork，它们会单独列出，不会混进 900 个卡片里。
+- 不会收录 ComputerfanV1 账号下的私有仓库。
+- 卡片同时给出「我的 Fork」和对应上游链接（例如「上游 antmicro」或「上游 RemiFM」），不会把非 antmicro 仓库标成 antmicro。
 - 简介直接使用上游公开描述；没有简介时显示「暂无简介」，不会编造内容。
 - 语言取自上游仓库的 GitHub 语言字段，并在页面上标明「上游语言」。本账号下的 fork 往往还没有语言统计，所以上游来源需要明确写出。
 
-页面提供搜索、主分类、次要标签、上游语言筛选、排序和分页。分类先按仓库名（词边界，而不是随意子串）和上游简介 / 主题自动归类，再用 `scripts/classification_overrides.json` 做人工校正。分类只供浏览，不是官方或最终结论；无法更具体判断的仓库会放在「开发工具与其他」。
+页面提供搜索、主分类、次要标签、上游语言筛选、排序和分页。antmicro 仓库的分类先按仓库名（词边界，而不是随意子串）和上游简介 / 主题自动归类，再用 `scripts/classification_overrides.json` 做人工校正。单独收录的条目以 extras 文件里的分类为准。分类只供浏览，不是官方或最终结论；无法更具体判断的仓库会放在「开发工具与其他」。
 
 ## 如何重新生成数据
 
@@ -35,14 +37,18 @@ node tests/test_app.js
 - `/workspace/fork-handoff/grok-fork-handoff/results.csv`
 - `/tmp/antmicro-repos.json`
 - `/tmp/computerfanv1-repos.json`
+- `scripts/curated_extras.json`
+- `scripts/classification_overrides.json`
 
-可用参数改路径：`--manifest`、`--state`、`--results`、`--upstream`、`--owner`、`--overrides`、`--output`。加入 `--dry-run` 只打印分类计数，不写文件。
+可用参数改路径：`--manifest`、`--state`、`--results`、`--upstream`、`--owner`、`--overrides`、`--extras`、`--output`。加入 `--dry-run` 只打印分类计数，不写文件。
 
 核验临时失败时，请仍然以 `state.json` 里 `created` 与 `already_exists` 的记录为准，不要用某一轮摘要里暂时偏低的 `verified` 数字过滤名单。
 
+若要再收录个别非 antmicro 的已有公开 fork，把它写入 `scripts/curated_extras.json`，不要从账号仓库列表批量导入。
+
 ## 如何校正分类
 
-编辑 `scripts/classification_overrides.json`，键必须是上游仓库的准确名称，例如：
+编辑 `scripts/classification_overrides.json`，键必须是 antmicro 上游仓库的准确名称，例如：
 
 ```json
 "rowhammer-tester": {
@@ -52,7 +58,7 @@ node tests/test_app.js
 }
 ```
 
-主分类必须是生成脚本里定义的 id 之一。改完后重新运行生成脚本和测试。
+主分类必须是生成脚本里定义的 id 之一。单独收录条目的分类直接写在 extras 文件里。改完后重新运行生成脚本和测试。
 
 ## 本地预览
 

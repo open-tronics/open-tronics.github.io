@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Build a static catalog of ComputerfanV1's public antmicro forks.
+"""Build a static catalog of ComputerfanV1's public forks.
 
-Reads only local, already-collected metadata. Never calls the GitHub API,
-never prints or writes secrets, and never includes private or unrelated
-owner repositories.
+Reads only local, already-collected metadata plus an explicit curated
+extras file. Never calls the GitHub API, never prints or writes secrets,
+and never includes private or unrelated owner repositories.
 
 The emitted catalog contains:
-  * every manifest repository whose fork status is created or already_exists
+  * every antmicro manifest repository whose fork status is created or already_exists
     (899 entries; temporary re-verification counts are ignored)
-  * the two empty-upstream blockers, in a separate list
+  * additional public forks listed in scripts/curated_extras.json only
+  * the two empty-upstream antmicro blockers, in a separate list
 
 Run from the site repository root:
 
@@ -33,6 +34,7 @@ BEIJING = timezone(timedelta(hours=8))
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 DEFAULT_OVERRIDES = SCRIPT_DIR / "classification_overrides.json"
+DEFAULT_EXTRAS = SCRIPT_DIR / "curated_extras.json"
 DEFAULT_MANIFEST = Path("/workspace/fork-handoff/grok-fork-handoff/manifest.json")
 DEFAULT_STATE = Path("/workspace/fork-handoff/grok-fork-handoff/state.json")
 DEFAULT_RESULTS = Path("/workspace/fork-handoff/grok-fork-handoff/results.csv")
@@ -44,14 +46,16 @@ SOURCE_ORG = "antmicro"
 TARGET_OWNER = "ComputerfanV1"
 TARGET_ID = 97113402
 EXPECTED_MANIFEST = 901
-EXPECTED_FORKED = 899
+EXPECTED_ANTMICRO_FORKED = 899
 EXPECTED_BLOCKERS = 2
 BLOCKER_NAMES = ("caliptra-cov", "renode-udb")
 SUCCESS_STATUSES = {"created", "already_exists"}
 BLOCKER_STATUS = "retry_pending"
 
 GITHUB_OWNER_RE = re.compile(r"^https://github\.com/ComputerfanV1/[A-Za-z0-9._-]+$")
-GITHUB_UPSTREAM_RE = re.compile(r"^https://github\.com/antmicro/[A-Za-z0-9._-]+$")
+GITHUB_UPSTREAM_RE = re.compile(
+    r"^https://github\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/[A-Za-z0-9._-]+$"
+)
 SAFE_HOMEPAGE_RE = re.compile(r"^https?://[^\s]+$", re.IGNORECASE)
 
 # Primary category is the first hit in this list. Tags collect every hit.
@@ -61,6 +65,7 @@ CATEGORY_ORDER = [
     "ml",
     "ros",
     "video",
+    "lidar",
     "hardware",
     "fpga",
     "asic",
@@ -78,6 +83,7 @@ CATEGORIES_META = [
     {"id": "ml", "label": "机器学习与加速", "blurb": "Kenning、TFLite、CFU 及其他机器学习相关仓库。"},
     {"id": "ros", "label": "ROS 与机器人", "blurb": "ROS / ROS 2 节点、消息和示例。"},
     {"id": "video", "label": "视频与相机", "blurb": "SDI、HDMI、MIPI CSI、V4L2 与相机模组相关仓库。"},
+    {"id": "lidar", "label": "传感器 / LiDAR", "blurb": "ToF / LiDAR 等传感器仓库；目前主要由单独收录的条目构成。"},
     {"id": "hardware", "label": "开源硬件与 PCB", "blurb": "载板、转接板、外壳、KiCad 和开源硬件设计。"},
     {"id": "fpga", "label": "FPGA 与开源工具链", "blurb": "Yosys、F4PGA、LiteX、nextpnr 等 FPGA 工具与设计。"},
     {"id": "asic", "label": "ASIC / RTL 设计", "blurb": "OpenROAD、Caliptra、验证与综合等 RTL / ASIC 仓库。"},
@@ -158,6 +164,104 @@ def load_overrides(path: Path) -> dict[str, dict[str, Any]]:
     return cleaned
 
 
+def load_extras(path: Path) -> list[dict[str, Any]]:
+    data = load_json(path)
+    if not isinstance(data, dict) or not isinstance(data.get("repos"), list):
+        raise SchemaError("curated extras file must be an object with a repos list")
+    required = {
+        "name",
+        "fork_full_name",
+        "fork_url",
+        "upstream_owner",
+        "upstream_full_name",
+        "upstream_url",
+        "description",
+        "language",
+        "topics",
+        "category",
+        "tags",
+        "archived",
+        "upstream_is_fork",
+        "stargazers_count",
+        "upstream_updated_at",
+        "upstream_pushed_at",
+        "homepage",
+        "fork_status",
+    }
+    seen: set[str] = set()
+    items: list[dict[str, Any]] = []
+    for item in data["repos"]:
+        if not isinstance(item, dict) or required - set(item):
+            raise SchemaError(f"curated extra is missing required fields: {item}")
+        name = item["name"]
+        if name in seen:
+            raise SchemaError(f"duplicate curated extra name: {name}")
+        seen.add(name)
+        owner = item["upstream_owner"]
+        if not isinstance(owner, str) or not owner or owner == TARGET_OWNER:
+            raise SchemaError(f"curated extra {name} has invalid upstream_owner")
+        if item["fork_full_name"] != f"{TARGET_OWNER}/{name}":
+            raise SchemaError(f"curated extra fork_full_name mismatch: {item['fork_full_name']}")
+        if item["upstream_full_name"] != f"{owner}/{name}":
+            raise SchemaError(f"curated extra upstream_full_name mismatch: {item['upstream_full_name']}")
+        if item["fork_url"] != github_repo_url(TARGET_OWNER, name) or not GITHUB_OWNER_RE.match(item["fork_url"]):
+            raise SchemaError(f"curated extra fork_url is invalid: {item['fork_url']}")
+        if item["upstream_url"] != github_repo_url(owner, name) or not GITHUB_UPSTREAM_RE.match(item["upstream_url"]):
+            raise SchemaError(f"curated extra upstream_url is invalid: {item['upstream_url']}")
+        if item["upstream_url"].startswith(f"https://github.com/{TARGET_OWNER}/"):
+            raise SchemaError(f"curated extra upstream_url must not point at {TARGET_OWNER}")
+        if item["category"] not in CATEGORY_ORDER:
+            raise SchemaError(f"curated extra {name} has invalid category {item['category']!r}")
+        tags = item["tags"]
+        if not isinstance(tags, list) or not all(isinstance(t, str) and t for t in tags):
+            raise SchemaError(f"curated extra {name} has invalid tags")
+        if item["category"] not in tags:
+            tags = [item["category"]] + list(tags)
+        else:
+            tags = [item["category"]] + [t for t in tags if t != item["category"]]
+        if not isinstance(item["topics"], list) or not all(isinstance(t, str) for t in item["topics"]):
+            raise SchemaError(f"curated extra {name} has invalid topics")
+        items.append({**item, "tags": tags})
+    return items
+
+
+def extra_to_catalog_entry(item: dict[str, Any]) -> dict[str, Any]:
+    description = (item.get("description") or "").strip()
+    language = item.get("language") or None
+    homepage = safe_homepage(item.get("homepage"))
+    entry: dict[str, Any] = {
+        "name": item["name"],
+        "upstream_owner": item["upstream_owner"],
+        "upstream_full_name": item["upstream_full_name"],
+        "upstream_url": item["upstream_url"],
+        "description": description,
+        "description_missing": not bool(description),
+        "language": language,
+        "language_source": "upstream" if language else "none",
+        "topics": list(item.get("topics") or []),
+        "category": item["category"],
+        "tags": list(item["tags"]),
+        "classification_origin": "curated",
+        "archived": bool(item.get("archived")),
+        "upstream_is_fork": bool(item.get("upstream_is_fork")),
+        "stargazers_count": int(item.get("stargazers_count") or 0),
+        "upstream_updated_at": item.get("upstream_updated_at"),
+        "upstream_pushed_at": item.get("upstream_pushed_at"),
+        "homepage": homepage,
+        "fork_status": item.get("fork_status") or "already_exists",
+        "source_collection": "curated",
+        "fork_full_name": item["fork_full_name"],
+        "fork_url": item["fork_url"],
+    }
+    if item.get("license"):
+        entry["license"] = item["license"]
+    if not GITHUB_UPSTREAM_RE.match(entry["upstream_url"]):
+        raise SchemaError(f"refusing non-GitHub upstream url: {entry['upstream_url']}")
+    if not GITHUB_OWNER_RE.match(entry["fork_url"]):
+        raise SchemaError(f"refusing non-GitHub fork url: {entry['fork_url']}")
+    return entry
+
+
 def validate_manifest(manifest: Any) -> list[dict[str, Any]]:
     if not isinstance(manifest, dict):
         raise SchemaError("manifest.json must be an object")
@@ -219,8 +323,8 @@ def validate_state(state: Any, manifest_ids: set[str]) -> dict[str, dict[str, An
                     raise SchemaError(f"blocker should not have a target: {src}")
         else:
             raise SchemaError(f"unexpected fork status {rec['status']!r} for {src}")
-    if status_counts["created"] + status_counts["already_exists"] != EXPECTED_FORKED:
-        raise SchemaError(f"expected {EXPECTED_FORKED} forked records, got {status_counts}")
+    if status_counts["created"] + status_counts["already_exists"] != EXPECTED_ANTMICRO_FORKED:
+        raise SchemaError(f"expected {EXPECTED_ANTMICRO_FORKED} antmicro forked records, got {status_counts}")
     if status_counts[BLOCKER_STATUS] != EXPECTED_BLOCKERS:
         raise SchemaError(f"expected {EXPECTED_BLOCKERS} blockers, got {status_counts}")
     return records
@@ -518,8 +622,10 @@ def build_repo_entry(
     homepage = safe_homepage(upstream.get("homepage"))
     entry: dict[str, Any] = {
         "name": name,
+        "upstream_owner": SOURCE_ORG,
         "upstream_full_name": f"{SOURCE_ORG}/{name}",
         "upstream_url": github_repo_url(SOURCE_ORG, name),
+        "source_collection": "antmicro",
         "description": description,
         "description_missing": not bool(description),
         "language": language,
@@ -557,13 +663,19 @@ def build_catalog(
     upstream_by_name: dict[str, dict[str, Any]],
     owner_by_name: dict[str, dict[str, Any]],
     overrides: dict[str, dict[str, Any]],
+    extras: list[dict[str, Any]],
 ) -> dict[str, Any]:
     manifest_by_id = {str(item["id"]): item for item in manifest["repositories"]}
+    manifest_names = {item["name"] for item in manifest["repositories"]}
     forked: list[dict[str, Any]] = []
     blockers: list[dict[str, Any]] = []
-    unknown_overrides = set(overrides) - {item["name"] for item in manifest["repositories"]}
+    unknown_overrides = set(overrides) - manifest_names
     if unknown_overrides:
         raise SchemaError(f"overrides refer to names not in the manifest: {sorted(unknown_overrides)}")
+    extra_names = {item["name"] for item in extras}
+    overlap = extra_names & manifest_names
+    if overlap:
+        raise SchemaError(f"curated extras collide with the antmicro manifest: {sorted(overlap)}")
 
     for rec_id, rec in records.items():
         name = rec["source"].split("/", 1)[1]
@@ -575,11 +687,17 @@ def build_catalog(
         else:
             blockers.append(build_repo_entry(name, rec, upstream, None, overrides, is_blocker=True))
 
+    antmicro_count = len(forked)
+    if antmicro_count != EXPECTED_ANTMICRO_FORKED:
+        raise SchemaError(f"built {antmicro_count} antmicro forked entries, expected {EXPECTED_ANTMICRO_FORKED}")
+    forked.extend(extra_to_catalog_entry(item) for item in extras)
+
     forked.sort(key=lambda r: r["name"].lower())
     blockers.sort(key=lambda r: r["name"].lower())
 
-    if len(forked) != EXPECTED_FORKED:
-        raise SchemaError(f"built {len(forked)} forked entries, expected {EXPECTED_FORKED}")
+    expected_total = EXPECTED_ANTMICRO_FORKED + len(extras)
+    if len(forked) != expected_total:
+        raise SchemaError(f"built {len(forked)} forked entries, expected {expected_total}")
     if len(blockers) != EXPECTED_BLOCKERS:
         raise SchemaError(f"built {len(blockers)} blockers, expected {EXPECTED_BLOCKERS}")
     if {b["name"] for b in blockers} != set(BLOCKER_NAMES):
@@ -599,10 +717,12 @@ def build_catalog(
         "source_org": SOURCE_ORG,
         "manifest_captured_at": manifest.get("captured_at"),
         "manifest_refreshed_at": manifest.get("refreshed_at"),
-        "disclaimer": "这是 ComputerfanV1 的个人公开收藏，用于浏览已 fork 的 antmicro 仓库。本站不是 antmicro 官方网站，也不代表 antmicro。分类由仓库名、上游公开元数据自动整理，并辅以人工校正，仅供参考。",
+        "disclaimer": "这是 ComputerfanV1 的个人公开收藏，主要收录已 fork 的 antmicro 仓库，并另有按条目单独收录的其他上游。本站不是 antmicro 官方网站，也不代表 antmicro 或其他上游作者。分类由仓库名、上游公开元数据自动整理，并辅以人工校正，仅供参考。",
         "stats": {
             "manifest_total": EXPECTED_MANIFEST,
             "forked": len(forked),
+            "antmicro_forked": antmicro_count,
+            "curated_forked": len(extras),
             "blockers": len(blockers),
             "categories": {cat: int(counts.get(cat, 0)) for cat in CATEGORY_ORDER},
         },
@@ -613,7 +733,7 @@ def build_catalog(
 
 
 def generate(args: argparse.Namespace) -> dict[str, Any]:
-    for path in (args.manifest, args.state, args.results, args.upstream, args.owner, args.overrides):
+    for path in (args.manifest, args.state, args.results, args.upstream, args.owner, args.overrides, args.extras):
         if not Path(path).is_file():
             raise SchemaError(f"required source file not found: {path}")
     manifest = load_json(args.manifest)
@@ -631,7 +751,8 @@ def generate(args: argparse.Namespace) -> dict[str, Any]:
     }
     owner_by_name = validate_owner(load_json(args.owner), forked_names)
     overrides = load_overrides(Path(args.overrides))
-    catalog = build_catalog(manifest, records, upstream_by_name, owner_by_name, overrides)
+    extras = load_extras(Path(args.extras))
+    catalog = build_catalog(manifest, records, upstream_by_name, owner_by_name, overrides, extras)
     return catalog
 
 
@@ -643,6 +764,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--upstream", type=Path, default=DEFAULT_UPSTREAM)
     parser.add_argument("--owner", type=Path, default=DEFAULT_OWNER)
     parser.add_argument("--overrides", type=Path, default=DEFAULT_OVERRIDES)
+    parser.add_argument("--extras", type=Path, default=DEFAULT_EXTRAS)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--dry-run", action="store_true", help="validate and print counts, do not write")
     return parser.parse_args(argv)
