@@ -57,6 +57,8 @@ GITHUB_UPSTREAM_RE = re.compile(
     r"^https://github\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/[A-Za-z0-9._-]+$"
 )
 SAFE_HOMEPAGE_RE = re.compile(r"^https?://[^\s]+$", re.IGNORECASE)
+COVER_SRC_RE = re.compile(r"^\./assets/covers/[a-z0-9-]+\.svg$")
+FALLBACK_COVER_SRC = "./assets/covers/fallback.svg"
 
 # Primary category is the first hit in this list. Tags collect every hit.
 CATEGORY_ORDER = [
@@ -94,6 +96,21 @@ CATEGORIES_META = [
     {"id": "docs", "label": "文档与站点", "blurb": "Sphinx、GitBook 与文档工具或站点源码。"},
     {"id": "tools", "label": "开发工具与其他", "blurb": "通用工具，或名称与简介尚不足以更具体归类的仓库。"},
 ]
+
+
+def cover_for(category: str) -> dict[str, str]:
+    """Return a same-origin, site-made category cover. Never points at official photos."""
+    cat = category if category in CATEGORY_ORDER else "tools"
+    label = next((item["label"] for item in CATEGORIES_META if item["id"] == cat), cat)
+    src = f"./assets/covers/{cat}.svg"
+    if not COVER_SRC_RE.match(src) or not COVER_SRC_RE.match(FALLBACK_COVER_SRC):
+        raise SchemaError(f"refusing cover path: {src}")
+    return {
+        "src": src,
+        "fallback_src": FALLBACK_COVER_SRC,
+        "kind": "category",
+        "alt": f"{label}分类封面（站点自制插图，非官方照片）",
+    }
 
 
 class SchemaError(ValueError):
@@ -259,6 +276,7 @@ def extra_to_catalog_entry(item: dict[str, Any]) -> dict[str, Any]:
         raise SchemaError(f"refusing non-GitHub upstream url: {entry['upstream_url']}")
     if not GITHUB_OWNER_RE.match(entry["fork_url"]):
         raise SchemaError(f"refusing non-GitHub fork url: {entry['fork_url']}")
+    entry["cover"] = cover_for(entry["category"])
     return entry
 
 
@@ -654,6 +672,7 @@ def build_repo_entry(
         raise SchemaError(f"refusing non-GitHub upstream url: {entry['upstream_url']}")
     if entry["fork_url"] and not GITHUB_OWNER_RE.match(entry["fork_url"]):
         raise SchemaError(f"refusing non-GitHub fork url: {entry['fork_url']}")
+    entry["cover"] = cover_for(entry["category"])
     return entry
 
 

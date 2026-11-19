@@ -62,6 +62,62 @@
     return url;
   }
 
+  var COVER_SRC_RE = /^\.\/assets\/covers\/[a-z0-9-]+\.svg$/;
+  var FALLBACK_COVER_SRC = "./assets/covers/fallback.svg";
+
+  function safeCoverSrc(url) {
+    return typeof url === "string" && COVER_SRC_RE.test(url) ? url : null;
+  }
+
+  function categoryCoverSrc(category) {
+    if (typeof category === "string" && /^[a-z0-9-]+$/.test(category)) {
+      var src = safeCoverSrc("./assets/covers/" + category + ".svg");
+      if (src) return src;
+    }
+    return FALLBACK_COVER_SRC;
+  }
+
+  function resolveCover(repo) {
+    var cover = (repo && repo.cover) || {};
+    var src = safeCoverSrc(cover.src) || categoryCoverSrc(repo && repo.category);
+    var fallback = safeCoverSrc(cover.fallback_src) || FALLBACK_COVER_SRC;
+    var alt = typeof cover.alt === "string" ? cover.alt : "";
+    return {
+      src: src,
+      fallbackSrc: fallback,
+      alt: alt,
+      kind: cover.kind || "category",
+    };
+  }
+
+  function applyCoverError(img) {
+    if (!img) return "missing";
+    var fallback = safeCoverSrc(img.getAttribute("data-fallback")) || FALLBACK_COVER_SRC;
+    var current = img.getAttribute("src");
+    if (current !== fallback) {
+      img.setAttribute("src", fallback);
+      return "fallback";
+    }
+    img.setAttribute("data-broken", "true");
+    if (img.parentNode && img.parentNode.classList) {
+      img.parentNode.classList.add("is-broken");
+    }
+    return "broken";
+  }
+
+  function nameAccent(name) {
+    var value = String(name || "");
+    var hash = 0;
+    for (var i = 0; i < value.length; i++) {
+      hash = (hash * 33 + value.charCodeAt(i)) % 360;
+    }
+    return {
+      hue: hash,
+      x: 22 + (hash % 56),
+      y: 18 + ((hash * 7) % 54),
+    };
+  }
+
   function parseQuery(search) {
     var params = new URLSearchParams(search || "");
     var pageSize = parseInt(params.get("size") || "24", 10);
@@ -282,9 +338,36 @@
 
   function renderCard(doc, repo, labels) {
     var card = createEl(doc, "article", "card");
+    card.setAttribute("data-category", repo.category || "tools");
+    var accent = nameAccent(repo.name);
+    card.style.setProperty("--accent-hue", String(accent.hue));
+    card.style.setProperty("--media-x", accent.x + "%");
+    card.style.setProperty("--media-y", accent.y + "%");
+
+    var media = createEl(doc, "div", "card-media");
+    var cover = resolveCover(repo);
+    var img = doc.createElement("img");
+    img.className = "card-cover";
+    img.src = cover.src;
+    img.alt = cover.alt;
+    img.width = 640;
+    img.height = 360;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.setAttribute("data-fallback", cover.fallbackSrc);
+    img.addEventListener("error", function () {
+      applyCoverError(img);
+    });
+    media.appendChild(img);
+    var mediaLabel = createEl(doc, "span", "card-media-label");
+    text(mediaLabel, labels[repo.category] || repo.category || "");
+    media.appendChild(mediaLabel);
+    card.appendChild(media);
+
+    var body = createEl(doc, "div", "card-body");
     var title = createEl(doc, "h2", "card-name");
     text(title, repo.name);
-    card.appendChild(title);
+    body.appendChild(title);
 
     var meta = createEl(doc, "div", "meta-row");
     var cat = createEl(doc, "span", "badge");
@@ -314,11 +397,11 @@
       text(stars, "上游 ★ " + repo.stargazers_count);
       meta.appendChild(stars);
     }
-    card.appendChild(meta);
+    body.appendChild(meta);
 
     var desc = createEl(doc, "p", "card-desc" + (repo.description_missing ? " missing" : ""));
     text(desc, repo.description_missing ? "暂无简介" : repo.description);
-    card.appendChild(desc);
+    body.appendChild(desc);
 
     var extraTags = (repo.tags || []).filter(function (t) {
       return t && t !== repo.category;
@@ -330,7 +413,7 @@
         text(tag, labels[t] || t);
         tagRow.appendChild(tag);
       });
-      card.appendChild(tagRow);
+      body.appendChild(tagRow);
     }
 
     var links = createEl(doc, "div", "card-links");
@@ -361,7 +444,8 @@
       text(hp, "主页");
       links.appendChild(hp);
     }
-    card.appendChild(links);
+    body.appendChild(links);
+    card.appendChild(body);
     return card;
   }
 
@@ -617,7 +701,13 @@
     safeUpstreamUrl: safeUpstreamUrl,
     upstreamLinkLabel: upstreamLinkLabel,
     safeHomepage: safeHomepage,
+    safeCoverSrc: safeCoverSrc,
+    categoryCoverSrc: categoryCoverSrc,
+    resolveCover: resolveCover,
+    applyCoverError: applyCoverError,
+    nameAccent: nameAccent,
     visiblePages: visiblePages,
     mount: mount,
+    FALLBACK_COVER_SRC: FALLBACK_COVER_SRC,
   };
 });

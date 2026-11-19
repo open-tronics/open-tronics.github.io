@@ -15,11 +15,15 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from generate_catalog import (  # noqa: E402
     BLOCKER_NAMES,
+    CATEGORY_ORDER,
+    COVER_SRC_RE,
     EXPECTED_ANTMICRO_FORKED,
     EXPECTED_BLOCKERS,
+    FALLBACK_COVER_SRC,
     TARGET_ID,
     TARGET_OWNER,
     classify,
+    cover_for,
     generate,
     load_extras,
     load_overrides,
@@ -167,6 +171,27 @@ class CatalogTests(unittest.TestCase):
         antmicro = [r for r in self.catalog["repos"] if r["source_collection"] == "antmicro"]
         self.assertEqual(len(antmicro), EXPECTED_ANTMICRO_FORKED)
         self.assertTrue(all(r["upstream_owner"] == "antmicro" for r in antmicro))
+
+
+    def test_covers_are_local_category_illustrations(self) -> None:
+        assets = ROOT / "assets" / "covers"
+        self.assertTrue((assets / "fallback.svg").is_file())
+        for repo in self.catalog["repos"] + self.catalog["blockers"]:
+            cover = repo["cover"]
+            self.assertEqual(cover["kind"], "category")
+            self.assertRegex(cover["src"], COVER_SRC_RE.pattern)
+            self.assertEqual(cover["fallback_src"], FALLBACK_COVER_SRC)
+            self.assertTrue(cover["alt"])
+            self.assertNotIn("官方照片", cover["src"])
+            self.assertTrue((ROOT / cover["src"][2:]).is_file())
+            self.assertTrue((ROOT / cover["fallback_src"][2:]).is_file())
+            expected = cover_for(repo["category"])
+            self.assertEqual(cover, expected)
+        lidar = self.by_name["USB-LiDAR-VL53L9"]
+        self.assertEqual(lidar["cover"]["src"], "./assets/covers/lidar.svg")
+        for category in CATEGORY_ORDER:
+            self.assertTrue((assets / f"{category}.svg").is_file(), category)
+
 
 
 class ClassifyUnitTests(unittest.TestCase):

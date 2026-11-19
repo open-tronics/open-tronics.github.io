@@ -125,6 +125,52 @@ check("catalog JSON still matches UI expectations", () => {
   assert.strictEqual(app.upstreamLinkLabel({ upstream_owner: "antmicro" }), "上游 antmicro");
 });
 
+
+
+check("cover helpers only allow local category illustrations and fall back", () => {
+  assert.strictEqual(app.safeCoverSrc("https://openhardware.antmicro.com/photo.webp"), null);
+  assert.strictEqual(app.safeCoverSrc("javascript:alert(1)"), null);
+  assert.strictEqual(app.safeCoverSrc("../secrets.svg"), null);
+  assert.strictEqual(app.safeCoverSrc("./assets/covers/lidar.svg"), "./assets/covers/lidar.svg");
+  const lidar = catalog.repos.find((r) => r.name === "USB-LiDAR-VL53L9");
+  const resolved = app.resolveCover(lidar);
+  assert.strictEqual(resolved.src, "./assets/covers/lidar.svg");
+  assert.strictEqual(resolved.fallbackSrc, app.FALLBACK_COVER_SRC);
+  const missing = app.resolveCover({ name: "unknown" });
+  assert.strictEqual(missing.src, app.FALLBACK_COVER_SRC);
+  const unsafe = app.resolveCover({
+    category: "hardware",
+    cover: { src: "https://evil.example/x.svg", fallback_src: "javascript:alert(1)", alt: "x" },
+  });
+  assert.strictEqual(unsafe.src, "./assets/covers/hardware.svg");
+  assert.strictEqual(unsafe.fallbackSrc, app.FALLBACK_COVER_SRC);
+  const fakeImg = {
+    attrs: { src: "./assets/covers/hardware.svg", "data-fallback": "./assets/covers/fallback.svg" },
+    parentNode: { classList: { added: null, add: function (c) { this.added = c; } } },
+    getAttribute: function (k) { return this.attrs[k]; },
+    setAttribute: function (k, v) { this.attrs[k] = v; },
+  };
+  assert.strictEqual(app.applyCoverError(fakeImg), "fallback");
+  assert.strictEqual(fakeImg.attrs.src, "./assets/covers/fallback.svg");
+  assert.strictEqual(app.applyCoverError(fakeImg), "broken");
+  assert.strictEqual(fakeImg.attrs["data-broken"], "true");
+  assert.strictEqual(fakeImg.parentNode.classList.added, "is-broken");
+  assert.ok(app.nameAccent("cm4-baseboard").hue >= 0);
+});
+
+check("mobile CSS keeps covers, sticky filters and breakpoints", () => {
+  const css = fs.readFileSync(path.join(__dirname, "../assets/style.css"), "utf8");
+  assert.ok(css.includes("@media (max-width: 800px)"));
+  assert.ok(css.includes("@media (max-width: 560px)"));
+  assert.ok(css.includes("aspect-ratio: 16 / 10") || css.includes("aspect-ratio:16/10"));
+  assert.ok(css.includes("object-fit: contain") || css.includes("object-fit:contain"));
+  assert.ok(css.includes("position: sticky") || css.includes("position:sticky"));
+  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(css.includes("grid-template-columns: 1fr"));
+  assert.ok(css.includes("max-height: 46vw") || css.includes("max-height:46vw"));
+  assert.ok(css.includes(".card-media.is-broken"));
+});
+
 if (!process.exitCode) {
   console.log("All JS tests passed.");
 }
