@@ -74,9 +74,8 @@ a:hover { color: var(--accent); }
 }
 h1, h2 { font-family: var(--font); letter-spacing: -0.03em; line-height: 1.2; }
 h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.15rem); }
-.lede { margin: 1rem 0 0.7rem; color: var(--ink-soft); max-width: 70ch; }
 .stats {
-  margin: 0;
+  margin: 1rem 0 0;
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem 0.6rem;

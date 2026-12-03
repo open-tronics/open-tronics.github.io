@@ -184,6 +184,9 @@ check("visible pages name Open-Tronics and the new site repo", () => {
     assert.ok(!text.includes("https://github.com/ComputerfanV1"));
   }
   assert.ok(index.includes("Open-Tronics 的 Fork 目录"));
+  assert.ok(!index.includes("这是我的个人公开 fork 目录"));
+  assert.ok(!index.includes('class="lede"'));
+  assert.ok(index.includes('id="hero-stats"'));
   assert.ok(index.includes("https://github.com/open-tronics"));
   assert.ok(index.includes("https://github.com/open-tronics/open-tronics.github.io"));
   assert.ok(missing.includes("Open-Tronics 的 Fork 目录"));
