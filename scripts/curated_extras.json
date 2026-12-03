@@ -1,10 +1,10 @@
 {
-  "_comment": "Explicit curated extras, not taken from the antmicro manifest or from a full owner-repo listing. Regeneration includes only the repos listed here, never other ComputerfanV1 repositories. Metadata was checked read-only from the existing public fork and its parent; do not fork these repositories again.",
+  "_comment": "Explicit curated extras, not taken from the antmicro manifest or from a full owner-repo listing. Regeneration includes only the repos listed here, never other open-tronics repositories. Metadata was checked read-only from the existing public fork and its parent; do not fork these repositories again.",
   "repos": [
     {
       "name": "USB-LiDAR-VL53L9",
-      "fork_full_name": "ComputerfanV1/USB-LiDAR-VL53L9",
-      "fork_url": "https://github.com/ComputerfanV1/USB-LiDAR-VL53L9",
+      "fork_full_name": "open-tronics/USB-LiDAR-VL53L9",
+      "fork_url": "https://github.com/open-tronics/USB-LiDAR-VL53L9",
       "upstream_owner": "RemiFM",
       "upstream_full_name": "RemiFM/USB-LiDAR-VL53L9",
       "upstream_url": "https://github.com/RemiFM/USB-LiDAR-VL53L9",

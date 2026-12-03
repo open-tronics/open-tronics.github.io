@@ -32,12 +32,14 @@ check("escapeHtml encodes XSS payloads", () => {
 
 check("safe URL helpers reject javascript and off-site links", () => {
   assert.strictEqual(app.safeForkUrl("javascript:alert(1)"), null);
-  assert.strictEqual(app.safeForkUrl("https://evil.example/ComputerfanV1/a20-tools"), null);
+  assert.strictEqual(app.safeForkUrl("https://evil.example/open-tronics/a20-tools"), null);
   assert.strictEqual(app.safeForkUrl("https://github.com/antmicro/a20-tools"), null);
+  assert.strictEqual(app.safeForkUrl("https://github.com/ComputerfanV1/a20-tools"), null);
   assert.strictEqual(
-    app.safeForkUrl("https://github.com/ComputerfanV1/a20-tools"),
-    "https://github.com/ComputerfanV1/a20-tools"
+    app.safeForkUrl("https://github.com/open-tronics/a20-tools"),
+    "https://github.com/open-tronics/a20-tools"
   );
+  assert.strictEqual(app.safeUpstreamUrl("https://github.com/open-tronics/a20-tools"), null);
   assert.strictEqual(app.safeUpstreamUrl("https://github.com/ComputerfanV1/a20-tools"), null);
   assert.strictEqual(
     app.safeUpstreamUrl("https://github.com/antmicro/a20-tools"),
@@ -111,8 +113,18 @@ check("query string roundtrip", () => {
 });
 
 check("catalog JSON still matches UI expectations", () => {
+  assert.strictEqual(catalog.owner, "open-tronics");
+  assert.strictEqual(catalog.owner_id, 97113402);
+  assert.ok(catalog.disclaimer.includes("Open-Tronics"));
+  assert.ok(!JSON.stringify(catalog).includes("ComputerfanV1"));
   assert.strictEqual(catalog.repos.length, 900);
   assert.strictEqual(catalog.blockers.length, 2);
+  for (const repo of catalog.repos) {
+    assert.strictEqual(repo.fork_full_name, "open-tronics/" + repo.name);
+    assert.strictEqual(repo.fork_url, "https://github.com/open-tronics/" + repo.name);
+    assert.strictEqual(app.safeForkUrl(repo.fork_url), repo.fork_url);
+    assert.strictEqual(app.safeUpstreamUrl(repo.fork_url), null);
+  }
   const rh = catalog.repos.find((r) => r.name === "rowhammer-tester");
   assert.ok(rh);
   assert.notStrictEqual(rh.category, "video");
@@ -121,6 +133,7 @@ check("catalog JSON still matches UI expectations", () => {
   assert.strictEqual(lidar.category, "lidar");
   assert.strictEqual(lidar.upstream_owner, "RemiFM");
   assert.strictEqual(lidar.upstream_url, "https://github.com/RemiFM/USB-LiDAR-VL53L9");
+  assert.strictEqual(lidar.fork_url, "https://github.com/open-tronics/USB-LiDAR-VL53L9");
   assert.strictEqual(app.upstreamLinkLabel(lidar), "上游 RemiFM");
   assert.strictEqual(app.upstreamLinkLabel({ upstream_owner: "antmicro" }), "上游 antmicro");
 });
@@ -156,6 +169,26 @@ check("cover helpers only allow local category illustrations and fall back", () 
   assert.strictEqual(fakeImg.attrs["data-broken"], "true");
   assert.strictEqual(fakeImg.parentNode.classList.added, "is-broken");
   assert.ok(app.nameAccent("cm4-baseboard").hue >= 0);
+});
+
+check("visible pages name Open-Tronics and the new site repo", () => {
+  const index = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  const missing = fs.readFileSync(path.join(__dirname, "../404.html"), "utf8");
+  const readme = fs.readFileSync(path.join(__dirname, "../README.md"), "utf8");
+  for (const text of [index, missing]) {
+    assert.ok(!text.includes("ComputerfanV1"));
+    assert.ok(!text.includes("computerfanv1"));
+  }
+  for (const text of [index, missing, readme]) {
+    assert.ok(!text.includes("computerfanv1.github.io"));
+    assert.ok(!text.includes("https://github.com/ComputerfanV1"));
+  }
+  assert.ok(index.includes("Open-Tronics 的 Fork 目录"));
+  assert.ok(index.includes("https://github.com/open-tronics"));
+  assert.ok(index.includes("https://github.com/open-tronics/open-tronics.github.io"));
+  assert.ok(missing.includes("Open-Tronics 的 Fork 目录"));
+  assert.ok(readme.includes("https://open-tronics.github.io/"));
+  assert.ok(readme.includes("https://github.com/open-tronics/open-tronics.github.io"));
 });
 
 check("mobile CSS keeps covers, sticky filters and breakpoints", () => {

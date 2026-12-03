@@ -20,7 +20,7 @@
 
   var PAGE_SIZES = [24, 48, 96];
   var SORTS = ["name-asc", "name-desc", "updated-desc", "stars-desc"];
-  var FORK_URL_RE = /^https:\/\/github\.com\/ComputerfanV1\/[A-Za-z0-9._-]+$/;
+  var FORK_URL_RE = /^https:\/\/github\.com\/open-tronics\/[A-Za-z0-9._-]+$/;
   var UPSTREAM_URL_RE = /^https:\/\/github\.com\/[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\/[A-Za-z0-9._-]+$/;
   var HOME_URL_RE = /^https?:\/\/[^\s]+$/i;
 
@@ -43,7 +43,7 @@
 
   function safeUpstreamUrl(url) {
     if (typeof url !== "string" || !UPSTREAM_URL_RE.test(url)) return null;
-    if (/^https:\/\/github\.com\/ComputerfanV1\//i.test(url)) return null;
+    if (/^https:\/\/github\.com\/(?:open-tronics|computerfanv1)\//i.test(url)) return null;
     return url;
   }
 
