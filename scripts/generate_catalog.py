@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Build a static catalog of ComputerfanV1's public forks.
+"""Build a static catalog of open-tronics' public forks.
 
 Reads only local, already-collected metadata plus an explicit curated
 extras file. Never calls the GitHub API, never prints or writes secrets,
 and never includes private or unrelated owner repositories.
+
+The GitHub account was renamed from ComputerfanV1 to open-tronics. User id
+97113402 is unchanged. Frozen fork-batch inputs may still record the
+previous login; this script does not rewrite those files. Emitted fork
+links always use https://github.com/open-tronics/...
 
 The emitted catalog contains:
   * every antmicro manifest repository whose fork status is created or already_exists
@@ -43,8 +48,13 @@ DEFAULT_OWNER = Path("/tmp/computerfanv1-repos.json")
 DEFAULT_OUTPUT = REPO_ROOT / "data" / "catalog.json"
 
 SOURCE_ORG = "antmicro"
-TARGET_OWNER = "ComputerfanV1"
+# Current GitHub login. Catalog fork links and the Pages site use this owner.
+TARGET_OWNER = "open-tronics"
+# Previous login for the same account (id stays 97113402). Frozen snapshots
+# may still say ComputerfanV1; accept that login on input only.
+HISTORICAL_OWNER = "ComputerfanV1"
 TARGET_ID = 97113402
+SOURCE_OWNER_LOGINS = frozenset({TARGET_OWNER, HISTORICAL_OWNER})
 EXPECTED_MANIFEST = 901
 EXPECTED_ANTMICRO_FORKED = 899
 EXPECTED_BLOCKERS = 2
@@ -52,7 +62,7 @@ BLOCKER_NAMES = ("caliptra-cov", "renode-udb")
 SUCCESS_STATUSES = {"created", "already_exists"}
 BLOCKER_STATUS = "retry_pending"
 
-GITHUB_OWNER_RE = re.compile(r"^https://github\.com/ComputerfanV1/[A-Za-z0-9._-]+$")
+GITHUB_OWNER_RE = re.compile(r"^https://github\.com/open-tronics/[A-Za-z0-9._-]+$")
 GITHUB_UPSTREAM_RE = re.compile(
     r"^https://github\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/[A-Za-z0-9._-]+$"
 )
@@ -215,7 +225,7 @@ def load_extras(path: Path) -> list[dict[str, Any]]:
             raise SchemaError(f"duplicate curated extra name: {name}")
         seen.add(name)
         owner = item["upstream_owner"]
-        if not isinstance(owner, str) or not owner or owner == TARGET_OWNER:
+        if not isinstance(owner, str) or not owner or owner in SOURCE_OWNER_LOGINS:
             raise SchemaError(f"curated extra {name} has invalid upstream_owner")
         if item["fork_full_name"] != f"{TARGET_OWNER}/{name}":
             raise SchemaError(f"curated extra fork_full_name mismatch: {item['fork_full_name']}")
@@ -225,8 +235,10 @@ def load_extras(path: Path) -> list[dict[str, Any]]:
             raise SchemaError(f"curated extra fork_url is invalid: {item['fork_url']}")
         if item["upstream_url"] != github_repo_url(owner, name) or not GITHUB_UPSTREAM_RE.match(item["upstream_url"]):
             raise SchemaError(f"curated extra upstream_url is invalid: {item['upstream_url']}")
-        if item["upstream_url"].startswith(f"https://github.com/{TARGET_OWNER}/"):
-            raise SchemaError(f"curated extra upstream_url must not point at {TARGET_OWNER}")
+        if is_this_account_url(item["upstream_url"]):
+            raise SchemaError(
+                f"curated extra upstream_url must not point at {TARGET_OWNER} or {HISTORICAL_OWNER}"
+            )
         if item["category"] not in CATEGORY_ORDER:
             raise SchemaError(f"curated extra {name} has invalid category {item['category']!r}")
         tags = item["tags"]
@@ -289,8 +301,11 @@ def validate_manifest(manifest: Any) -> list[dict[str, Any]]:
         raise SchemaError(f"manifest.json missing keys: {sorted(missing)}")
     if manifest["source"] != SOURCE_ORG:
         raise SchemaError(f"unexpected manifest source: {manifest['source']!r}")
-    if manifest["target"] != TARGET_OWNER or manifest["target_id"] != TARGET_ID:
-        raise SchemaError("manifest target is not ComputerfanV1 / 97113402")
+    if manifest["target"] not in SOURCE_OWNER_LOGINS or manifest["target_id"] != TARGET_ID:
+        raise SchemaError(
+            "manifest target is not the open-tronics account "
+            f"(id {TARGET_ID}; login {TARGET_OWNER} or previous login {HISTORICAL_OWNER})"
+        )
     repos = manifest["repositories"]
     if not isinstance(repos, list) or len(repos) != EXPECTED_MANIFEST:
         raise SchemaError(f"manifest.repositories must have {EXPECTED_MANIFEST} items")
@@ -330,9 +345,9 @@ def validate_state(state: Any, manifest_ids: set[str]) -> dict[str, dict[str, An
             raise SchemaError(f"unexpected state source: {src}")
         if rec["status"] in SUCCESS_STATUSES:
             name = src.split("/", 1)[1]
-            if rec["target"] != f"{TARGET_OWNER}/{name}":
+            if rec["target"] not in accepted_fork_identities(name):
                 raise SchemaError(f"state target mismatch for {src}: {rec['target']}")
-            if rec["target_url"] != f"https://github.com/{TARGET_OWNER}/{name}":
+            if rec["target_url"] not in accepted_fork_urls(name):
                 raise SchemaError(f"state target_url mismatch for {src}")
         elif rec["status"] == BLOCKER_STATUS:
             if rec.get("target") not in ("", None) or rec.get("target_url") not in ("", None):
@@ -387,7 +402,7 @@ def validate_upstream(data: Any, manifest_names: set[str]) -> dict[str, dict[str
 
 def validate_owner(data: Any, forked_names: set[str]) -> dict[str, dict[str, Any]]:
     if not isinstance(data, list) or not data:
-        raise SchemaError("computerfanv1-repos.json must be a non-empty list")
+        raise SchemaError("owner repository snapshot must be a non-empty list")
     needed = {"name", "full_name", "html_url", "description", "language", "private", "fork"}
     by_name: dict[str, dict[str, Any]] = {}
     for item in data:
@@ -401,7 +416,7 @@ def validate_owner(data: Any, forked_names: set[str]) -> dict[str, dict[str, Any
         item = by_name[name]
         if item.get("private") is True:
             raise SchemaError(f"forked catalog name {name} is private in owner metadata; refusing to include")
-        if item["full_name"] != f"{TARGET_OWNER}/{name}":
+        if item["full_name"] not in accepted_fork_identities(name):
             raise SchemaError(f"owner full_name mismatch: {item['full_name']}")
     # Intentionally ignore owner repos that are not in forked_names (private / unrelated).
     return {name: by_name[name] for name in forked_names}
@@ -623,6 +638,19 @@ def github_repo_url(owner: str, name: str) -> str:
     return f"https://github.com/{owner}/{quote(name, safe='A-Za-z0-9._-')}"
 
 
+def accepted_fork_identities(name: str) -> set[str]:
+    """Owner/name pairs that identify this account in frozen snapshots."""
+    return {f"{login}/{name}" for login in SOURCE_OWNER_LOGINS}
+
+
+def accepted_fork_urls(name: str) -> set[str]:
+    return {f"https://github.com/{login}/{name}" for login in SOURCE_OWNER_LOGINS}
+
+
+def is_this_account_url(url: str) -> bool:
+    return any(url.startswith(f"https://github.com/{login}/") for login in SOURCE_OWNER_LOGINS)
+
+
 def build_repo_entry(
     name: str,
     rec: dict[str, Any],
@@ -736,7 +764,7 @@ def build_catalog(
         "source_org": SOURCE_ORG,
         "manifest_captured_at": manifest.get("captured_at"),
         "manifest_refreshed_at": manifest.get("refreshed_at"),
-        "disclaimer": "这是 ComputerfanV1 的个人公开收藏，主要收录已 fork 的 antmicro 仓库，并另有按条目单独收录的其他上游。本站不是 antmicro 官方网站，也不代表 antmicro 或其他上游作者。分类由仓库名、上游公开元数据自动整理，并辅以人工校正，仅供参考。",
+        "disclaimer": "这是 Open-Tronics 的个人公开收藏，主要收录已 fork 的 antmicro 仓库，并另有按条目单独收录的其他上游。本站不是 antmicro 官方网站，也不代表 antmicro 或其他上游作者。分类由仓库名、上游公开元数据自动整理，并辅以人工校正，仅供参考。",
         "stats": {
             "manifest_total": EXPECTED_MANIFEST,
             "forked": len(forked),

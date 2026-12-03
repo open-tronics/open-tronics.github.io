@@ -1,19 +1,19 @@
-# ComputerfanV1 的 Fork 目录
+# Open-Tronics 的 Fork 目录
 
-这是 [ComputerfanV1](https://github.com/ComputerfanV1) 的个人公开网站，用来浏览已经 fork 的仓库。目录以 [antmicro](https://github.com/antmicro) 的公开仓库为主，并另有按条目单独收录的其他上游。
+这是 [Open-Tronics](https://github.com/open-tronics) 的个人公开网站，用来浏览已经 fork 的仓库。目录以 [antmicro](https://github.com/antmicro) 的公开仓库为主，并另有按条目单独收录的其他上游。
 
 **本站不是 antmicro 官方网站，也不代表 antmicro 或其他上游作者。** 站点外观和分类都是独立整理的，没有使用 antmicro 的品牌标识。
 
-- 仓库：https://github.com/ComputerfanV1/ComputerfanV1.github.io
-- 网站：https://computerfanv1.github.io/
+- 仓库：https://github.com/open-tronics/open-tronics.github.io
+- 网站：https://open-tronics.github.io/
 
 ## 目录里有什么
 
 - 授权公开清单里、已经成功 fork 或先前已存在的 **899** 个 antmicro 仓库。
-- 另外按条目收录 **1** 个非 antmicro 仓库：[ComputerfanV1/USB-LiDAR-VL53L9](https://github.com/ComputerfanV1/USB-LiDAR-VL53L9)，上游是 [RemiFM/USB-LiDAR-VL53L9](https://github.com/RemiFM/USB-LiDAR-VL53L9)，分类为「传感器 / LiDAR」。
+- 另外按条目收录 **1** 个非 antmicro 仓库：[open-tronics/USB-LiDAR-VL53L9](https://github.com/open-tronics/USB-LiDAR-VL53L9)，上游是 [RemiFM/USB-LiDAR-VL53L9](https://github.com/RemiFM/USB-LiDAR-VL53L9)，分类为「传感器 / LiDAR」。
 - 合计 **900** 个已 fork 仓库。这类额外条目只来自 `scripts/curated_extras.json`，重新生成时会保留；不会自动加入账号下的其他仓库。
 - [caliptra-cov](https://github.com/antmicro/caliptra-cov) 和 [renode-udb](https://github.com/antmicro/renode-udb) 因为上游是空仓库，GitHub 不允许 fork，它们会单独列出，不会混进 900 个卡片里。
-- 不会收录 ComputerfanV1 账号下的私有仓库。
+- 不会收录 open-tronics 账号下的私有仓库。
 - 卡片同时给出「我的 Fork」和对应上游链接（例如「上游 antmicro」或「上游 RemiFM」），不会把非 antmicro 仓库标成 antmicro。
 - 简介直接使用上游公开描述；没有简介时显示「暂无简介」，不会编造内容。
 - 语言取自上游仓库的 GitHub 语言字段，并在页面上标明「上游语言」。本账号下的 fork 往往还没有语言统计，所以上游来源需要明确写出。
@@ -32,13 +32,15 @@ python3 -m unittest discover -s tests -v
 node tests/test_app.js
 ```
 
+没有上面的本地快照时，依赖这些文件的目录不变量测试会跳过。登录名重写、分类单元测试，以及 `node tests/test_app.js` 对已提交 `data/catalog.json` 的检查仍会运行。
+
 生成脚本默认读取这些本地文件，**不会**调用 GitHub API，也不会把密钥写进数据或日志：
 
 - `/workspace/fork-handoff/grok-fork-handoff/manifest.json`
 - `/workspace/fork-handoff/grok-fork-handoff/state.json`
 - `/workspace/fork-handoff/grok-fork-handoff/results.csv`
 - `/tmp/antmicro-repos.json`
-- `/tmp/computerfanv1-repos.json`
+- `/tmp/computerfanv1-repos.json`（文件名和里面的 `full_name` 可能仍是改名前的 `ComputerfanV1`。生成脚本只把它当作同一账号 id `97113402` 的历史快照来核对，写进目录的 fork 链接一律是 `https://github.com/open-tronics/...`。不要改这份快照。）
 - `scripts/curated_extras.json`
 - `scripts/classification_overrides.json`
 
@@ -79,4 +81,5 @@ GitHub Pages 从 `main` 分支根目录发布，仓库内有 `.nojekyll`，没�
 - 不要把 token 写进源码、数据、日志或命令行。
 - 不要改动已有的 fork 仓库，也不要改 fork 批次的状态、脚本或锁文件。
 - 不要在未获明确要求时增加定时刷新或需要新密钥的 Actions。
-- 独立域名可以以后再绑定；当前使用默认地址 `https://computerfanv1.github.io/`。
+- 独立域名可以以后再绑定。用户站点地址是 `https://open-tronics.github.io/`。GitHub Pages 用户站只在仓库名为 `open-tronics.github.io`、仓库公开并开启 Pages 之后才会提供该地址。
+- 账号登录名是 `open-tronics`（显示名 Open-Tronics，用户 id `97113402`）。目录里的「我的 Fork」只接受 `https://github.com/open-tronics/...`。
